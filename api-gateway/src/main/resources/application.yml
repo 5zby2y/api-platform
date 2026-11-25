@@ -16,6 +16,11 @@ spring:
           uri: http://127.0.0.1:8102
           predicates:
             - Path=/api/interface/**
+        # 开放 API 动态路由入口：具体目标地址由 DynamicRouteFilter 动态改写
+        - id: api-open-dynamic-route
+          uri: http://placeholder.local
+          predicates:
+            - Path=/open/**
 
 dubbo:
   application:

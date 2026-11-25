@@ -1,6 +1,7 @@
 package com.zby.api.user.rpc;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.zby.api.common.dto.UserAuthDTO;
 import com.zby.api.common.dto.UserDTO;
 import com.zby.api.common.service.UserRpcService;
 import com.zby.api.user.entity.User;
@@ -50,6 +51,33 @@ public class UserRpcServiceImpl
                 );
 
         return convert(user);
+    }
+
+    @Override
+    public UserAuthDTO getUserAuthByAccessKey(
+            String accessKey
+    ) {
+
+        User user =
+                userMapper.selectOne(
+                        new LambdaQueryWrapper<User>()
+                                .eq(
+                                        User::getAccessKey,
+                                        accessKey
+                                )
+                                .eq(
+                                        User::getStatus,
+                                        1
+                                )
+                );
+
+        if (user == null) {
+            return null;
+        }
+
+        UserAuthDTO dto = new UserAuthDTO();
+        BeanUtils.copyProperties(user, dto);
+        return dto;
     }
 
     @Override

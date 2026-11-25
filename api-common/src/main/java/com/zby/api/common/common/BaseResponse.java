@@ -31,8 +31,16 @@ public class BaseResponse<T>
             String message
     ) {
 
+        return error(500, message);
+    }
+
+    public static <T> BaseResponse<T> error(
+            Integer code,
+            String message
+    ) {
+
         return new BaseResponse<>(
-                500,
+                code,
                 null,
                 message
         );

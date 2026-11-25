@@ -40,12 +40,23 @@ flowchart TB
 
 可以通过 `git checkout <tag>` 或在 GitHub Compare 中对比相邻版本 Diff 进行循序渐进的学习：
 
-- **`v0.1`**：微服务基础骨架与 Dubbo RPC 契约（当前基线）
-- **`v0.2`**：网关核心闭环 — AK/SK HMAC-SHA256 签名校验 + 动态路由转发至 `target_url`
+- **`v0.1`**：微服务基础骨架与 Dubbo RPC 契约
+- **`v0.2`**（当前版本）：网关核心闭环 — AK/SK HMAC-SHA256 签名校验 + 动态路由转发至 `target_url`
 - **`v0.3`**：安全加固与流量治理 — `Timestamp` + Redis `Nonce` 防重放 & Redis Lua 分布式限流
 - **`v0.4`**：平台业务闭环 — 接口授权与配额扣减（`user_interface_info`）+ 管理面 JWT 鉴权
 - **`v0.5`**：开发者生态与可观测 — `api-client-sdk` Spring Boot Starter + `X-Request-Id` 异步调用日志
 - **`v0.6`**：自研轻量级 RPC 框架（Netty + 自定义协议 + Nacos）+ 配置化无缝切换 Dubbo / 自研 RPC
+
+## v0.2 开放接口调用说明
+
+1. 注册用户 `POST http://127.0.0.1:8080/api/user/register`，在数据库中获取生成的 `access_key` 和 `secret_key`。
+2. 添加并发布接口：
+   - `POST http://127.0.0.1:8080/api/interface/add`，配置 `requestPath: "/open/hello"`、`targetUrl: "http://127.0.0.1:8101/demo/hello"`、`method: "GET"`。
+   - `POST http://127.0.0.1:8080/api/interface/{id}/publish` 发布上线。
+3. 构造待签名串 `METHOD\nPATH\nQUERY\nACCESS_KEY`，使用 `secret_key` 计算 HMAC-SHA256 十六进制小写签名，携带请求头调用：
+   - `X-Access-Key`: 你的 `access_key`
+   - `X-Sign`: 计算得到的签名
+   - 请求 `GET http://127.0.0.1:8080/open/hello?name=zby`，网关验签通过后将自动转发到 `http://127.0.0.1:8101/demo/hello?name=zby`。
 
 ## 本地启动前准备
 
