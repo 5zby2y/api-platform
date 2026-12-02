@@ -4,6 +4,7 @@ import com.zby.api.common.constant.GatewayConstants;
 import com.zby.api.common.dto.InterfaceInfoDTO;
 import com.zby.api.common.service.InterfaceRpcService;
 import com.zby.api.gateway.utils.GatewayResponseUtils;
+import lombok.Setter;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -26,39 +27,28 @@ import java.util.Optional;
  * 开放 API 动态路由过滤器：
  * 在 RouteToRequestUrlFilter 之后执行，将 /open/** 请求动态改写为数据库配置的 targetUrl
  */
+@Setter
 @Component
 public class DynamicRouteFilter implements GlobalFilter, Ordered {
 
     @DubboReference(check = false)
     private InterfaceRpcService interfaceRpcService;
 
-    public void setInterfaceRpcService(InterfaceRpcService interfaceRpcService) {
-        this.interfaceRpcService = interfaceRpcService;
-    }
-
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
         String path = request.getURI().getPath();
-
         if (!path.startsWith(GatewayConstants.OPEN_API_PREFIX)) {
             return chain.filter(exchange);
         }
 
         String method = request.getMethodValue();
-
         return Mono.fromCallable(() -> Optional.ofNullable(interfaceRpcService.getPublishedInterface(path, method)))
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMap(interfaceInfoOpt -> {
-                    if (!interfaceInfoOpt.isPresent()
-                            || !StringUtils.hasText(interfaceInfoOpt.get().getTargetUrl())) {
-                        return GatewayResponseUtils.writeError(
-                                exchange,
-                                HttpStatus.NOT_FOUND,
-                                "接口不存在或未发布"
-                        );
+                    if (!interfaceInfoOpt.isPresent() || !StringUtils.hasText(interfaceInfoOpt.get().getTargetUrl())) {
+                        return GatewayResponseUtils.writeError(exchange, HttpStatus.NOT_FOUND, "接口不存在或未发布");
                     }
-
                     InterfaceInfoDTO interfaceInfo = interfaceInfoOpt.get();
                     URI targetUri = buildTargetUri(interfaceInfo, request);
                     exchange.getAttributes().put(ServerWebExchangeUtils.GATEWAY_REQUEST_URL_ATTR, targetUri);

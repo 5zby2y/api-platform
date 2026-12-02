@@ -9,8 +9,7 @@ import java.io.Serializable;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class BaseResponse<T>
-        implements Serializable {
+public class BaseResponse<T> implements Serializable {
 
     private Integer code;
 
@@ -19,30 +18,14 @@ public class BaseResponse<T>
     private String message;
 
     public static <T> BaseResponse<T> success(T data) {
-
-        return new BaseResponse<>(
-                0,
-                data,
-                "ok"
-        );
+        return new BaseResponse<>(0, data, "ok");
     }
 
-    public static <T> BaseResponse<T> error(
-            String message
-    ) {
-
+    public static <T> BaseResponse<T> error(String message) {
         return error(500, message);
     }
 
-    public static <T> BaseResponse<T> error(
-            Integer code,
-            String message
-    ) {
-
-        return new BaseResponse<>(
-                code,
-                null,
-                message
-        );
+    public static <T> BaseResponse<T> error(Integer code, String message) {
+        return new BaseResponse<>(code, null, message);
     }
 }

@@ -10,99 +10,56 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.BeanUtils;
 
 @DubboService
-public class UserRpcServiceImpl
-        implements UserRpcService {
+public class UserRpcServiceImpl implements UserRpcService {
 
     private final UserMapper userMapper;
 
-    public UserRpcServiceImpl(
-            UserMapper userMapper
-    ) {
+    public UserRpcServiceImpl(UserMapper userMapper) {
         this.userMapper = userMapper;
     }
 
     @Override
-    public UserDTO getUserById(
-            Long userId
-    ) {
-
-        User user =
-                userMapper.selectById(userId);
-
+    public UserDTO getUserById(Long userId) {
+        User user = userMapper.selectById(userId);
         return convert(user);
     }
 
     @Override
-    public UserDTO getUserByAccessKey(
-            String accessKey
-    ) {
-
-        User user =
-                userMapper.selectOne(
-                        new LambdaQueryWrapper<User>()
-                                .eq(
-                                        User::getAccessKey,
-                                        accessKey
-                                )
-                                .eq(
-                                        User::getStatus,
-                                        1
-                                )
-                );
-
+    public UserDTO getUserByAccessKey(String accessKey) {
+        User user = userMapper.selectOne(
+                new LambdaQueryWrapper<User>()
+                        .eq(User::getAccessKey, accessKey)
+                        .eq(User::getStatus, 1)
+        );
         return convert(user);
     }
 
     @Override
-    public UserAuthDTO getUserAuthByAccessKey(
-            String accessKey
-    ) {
-
-        User user =
-                userMapper.selectOne(
-                        new LambdaQueryWrapper<User>()
-                                .eq(
-                                        User::getAccessKey,
-                                        accessKey
-                                )
-                                .eq(
-                                        User::getStatus,
-                                        1
-                                )
-                );
-
+    public UserAuthDTO getUserAuthByAccessKey(String accessKey) {
+        User user = userMapper.selectOne(
+                new LambdaQueryWrapper<User>()
+                        .eq(User::getAccessKey, accessKey)
+                        .eq(User::getStatus, 1)
+        );
         if (user == null) {
             return null;
         }
-
         UserAuthDTO dto = new UserAuthDTO();
         BeanUtils.copyProperties(user, dto);
         return dto;
     }
 
     @Override
-    public boolean validateAccessKey(
-            String accessKey
-    ) {
-
-        return getUserByAccessKey(accessKey)
-                != null;
+    public boolean validateAccessKey(String accessKey) {
+        return getUserByAccessKey(accessKey) != null;
     }
 
     private UserDTO convert(User user) {
-
         if (user == null) {
             return null;
         }
-
-        UserDTO dto =
-                new UserDTO();
-
-        BeanUtils.copyProperties(
-                user,
-                dto
-        );
-
+        UserDTO dto = new UserDTO();
+        BeanUtils.copyProperties(user, dto);
         return dto;
     }
 }

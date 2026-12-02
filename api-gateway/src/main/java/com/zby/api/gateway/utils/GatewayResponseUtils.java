@@ -22,11 +22,7 @@ public final class GatewayResponseUtils {
     private GatewayResponseUtils() {
     }
 
-    public static Mono<Void> writeError(
-            ServerWebExchange exchange,
-            HttpStatus status,
-            String message
-    ) {
+    public static Mono<Void> writeError(ServerWebExchange exchange, HttpStatus status, String message) {
         ServerHttpResponse response = exchange.getResponse();
         response.setStatusCode(status);
         response.getHeaders().setContentType(MediaType.APPLICATION_JSON);

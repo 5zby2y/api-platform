@@ -19,21 +19,12 @@ public final class SignUtils {
     /**
      * 构造规范待签名字符串：METHOD\nPATH\nQUERY\nACCESS_KEY
      */
-    public static String buildSignContent(
-            String method,
-            String path,
-            String rawQuery,
-            String accessKey
-    ) {
+    public static String buildSignContent(String method, String path, String rawQuery, String accessKey) {
         String normalizedMethod = method == null ? "" : method.toUpperCase();
         String normalizedPath = path == null ? "" : path;
         String normalizedQuery = rawQuery == null ? "" : rawQuery;
         String normalizedAk = accessKey == null ? "" : accessKey;
-
-        return normalizedMethod + "\n"
-                + normalizedPath + "\n"
-                + normalizedQuery + "\n"
-                + normalizedAk;
+        return normalizedMethod + "\n" + normalizedPath + "\n" + normalizedQuery + "\n" + normalizedAk;
     }
 
     /**
@@ -45,10 +36,7 @@ public final class SignUtils {
         }
         try {
             Mac mac = Mac.getInstance(HMAC_SHA256);
-            SecretKeySpec keySpec = new SecretKeySpec(
-                    secretKey.getBytes(StandardCharsets.UTF_8),
-                    HMAC_SHA256
-            );
+            SecretKeySpec keySpec = new SecretKeySpec(secretKey.getBytes(StandardCharsets.UTF_8), HMAC_SHA256);
             mac.init(keySpec);
             byte[] rawHmac = mac.doFinal(content.getBytes(StandardCharsets.UTF_8));
             return toHex(rawHmac);

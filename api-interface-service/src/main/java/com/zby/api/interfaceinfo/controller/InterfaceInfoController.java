@@ -11,96 +11,48 @@ import java.util.List;
 @RequestMapping("/api/interface")
 public class InterfaceInfoController {
 
-    private final InterfaceInfoService
-            interfaceInfoService;
+    private final InterfaceInfoService interfaceInfoService;
 
-    public InterfaceInfoController(
-            InterfaceInfoService
-                    interfaceInfoService
-    ) {
-        this.interfaceInfoService =
-                interfaceInfoService;
+    public InterfaceInfoController(InterfaceInfoService interfaceInfoService) {
+        this.interfaceInfoService = interfaceInfoService;
     }
 
     @PostMapping("/add")
-    public BaseResponse<Long> add(
-            @RequestBody
-            InterfaceInfo interfaceInfo
-    ) {
-
+    public BaseResponse<Long> add(@RequestBody InterfaceInfo interfaceInfo) {
         interfaceInfo.setStatus(0);
-
-        interfaceInfoService.save(
-                interfaceInfo
-        );
-
-        return BaseResponse.success(
-                interfaceInfo.getId()
-        );
+        interfaceInfoService.save(interfaceInfo);
+        return BaseResponse.success(interfaceInfo.getId());
     }
 
     @PostMapping("/update")
-    public BaseResponse<Boolean> update(
-            @RequestBody
-            InterfaceInfo interfaceInfo
-    ) {
-
-        return BaseResponse.success(
-                interfaceInfoService
-                        .updateById(
-                                interfaceInfo
-                        )
-        );
+    public BaseResponse<Boolean> update(@RequestBody InterfaceInfo interfaceInfo) {
+        return BaseResponse.success(interfaceInfoService.updateById(interfaceInfo));
     }
 
     @DeleteMapping("/{id}")
-    public BaseResponse<Boolean> delete(
-            @PathVariable Long id
-    ) {
-
-        return BaseResponse.success(
-                interfaceInfoService
-                        .removeById(id)
-        );
+    public BaseResponse<Boolean> delete(@PathVariable Long id) {
+        return BaseResponse.success(interfaceInfoService.removeById(id));
     }
 
     @GetMapping("/{id}")
-    public BaseResponse<InterfaceInfo> get(
-            @PathVariable Long id
-    ) {
-
-        return BaseResponse.success(
-                interfaceInfoService
-                        .getById(id)
-        );
+    public BaseResponse<InterfaceInfo> get(@PathVariable Long id) {
+        return BaseResponse.success(interfaceInfoService.getById(id));
     }
 
     @GetMapping("/list")
-    public BaseResponse<List<InterfaceInfo>>
-    list() {
-
-        return BaseResponse.success(
-                interfaceInfoService.list()
-        );
+    public BaseResponse<List<InterfaceInfo>> list() {
+        return BaseResponse.success(interfaceInfoService.list());
     }
 
     @PostMapping("/{id}/publish")
-    public BaseResponse<Boolean> publish(
-            @PathVariable Long id
-    ) {
-
+    public BaseResponse<Boolean> publish(@PathVariable Long id) {
         interfaceInfoService.publish(id);
-
         return BaseResponse.success(true);
     }
 
     @PostMapping("/{id}/offline")
-    public BaseResponse<Boolean> offline(
-            @PathVariable Long id
-    ) {
-
+    public BaseResponse<Boolean> offline(@PathVariable Long id) {
         interfaceInfoService.offline(id);
-
         return BaseResponse.success(true);
     }
 }

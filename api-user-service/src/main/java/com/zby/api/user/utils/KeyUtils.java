@@ -8,18 +8,10 @@ public final class KeyUtils {
     }
 
     public static String generateAccessKey() {
-
-        return "ak_" +
-                UUID.randomUUID()
-                        .toString()
-                        .replace("-", "");
+        return "ak_" + UUID.randomUUID().toString().replace("-", "");
     }
 
     public static String generateSecretKey() {
-
-        return "sk_" +
-                UUID.randomUUID()
-                        .toString()
-                        .replace("-", "");
+        return "sk_" + UUID.randomUUID().toString().replace("-", "");
     }
 }

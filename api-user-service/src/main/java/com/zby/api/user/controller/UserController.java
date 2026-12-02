@@ -17,58 +17,25 @@ public class UserController {
 
     private final UserService userService;
 
-    public UserController(
-            UserService userService
-    ) {
+    public UserController(UserService userService) {
         this.userService = userService;
     }
 
     @PostMapping("/register")
-    public BaseResponse<UserDTO> register(
-            @Valid
-            @RequestBody
-            UserRegisterRequest request
-    ) {
-
-        User user =
-                userService.register(
-                        request.getUsername(),
-                        request.getPassword()
-                );
-
-        return BaseResponse.success(
-                convert(user)
-        );
+    public BaseResponse<UserDTO> register(@Valid @RequestBody UserRegisterRequest request) {
+        User user = userService.register(request.getUsername(), request.getPassword());
+        return BaseResponse.success(convert(user));
     }
 
     @PostMapping("/login")
-    public BaseResponse<UserDTO> login(
-            @Valid
-            @RequestBody
-            UserLoginRequest request
-    ) {
-
-        User user =
-                userService.login(
-                        request.getUsername(),
-                        request.getPassword()
-                );
-
-        return BaseResponse.success(
-                convert(user)
-        );
+    public BaseResponse<UserDTO> login(@Valid @RequestBody UserLoginRequest request) {
+        User user = userService.login(request.getUsername(), request.getPassword());
+        return BaseResponse.success(convert(user));
     }
 
     private UserDTO convert(User user) {
-
-        UserDTO dto =
-                new UserDTO();
-
-        BeanUtils.copyProperties(
-                user,
-                dto
-        );
-
+        UserDTO dto = new UserDTO();
+        BeanUtils.copyProperties(user, dto);
         return dto;
     }
 }

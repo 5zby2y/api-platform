@@ -5,8 +5,7 @@ import lombok.Data;
 import java.io.Serializable;
 
 @Data
-public class InterfaceInfoDTO
-        implements Serializable {
+public class InterfaceInfoDTO implements Serializable {
 
     private Long id;
 

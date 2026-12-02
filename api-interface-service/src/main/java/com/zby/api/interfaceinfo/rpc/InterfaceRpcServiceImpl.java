@@ -9,63 +9,27 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.BeanUtils;
 
 @DubboService
-public class InterfaceRpcServiceImpl
-        implements InterfaceRpcService {
+public class InterfaceRpcServiceImpl implements InterfaceRpcService {
 
-    private final InterfaceInfoMapper
-            interfaceInfoMapper;
+    private final InterfaceInfoMapper interfaceInfoMapper;
 
-    public InterfaceRpcServiceImpl(
-            InterfaceInfoMapper interfaceInfoMapper
-    ) {
-
-        this.interfaceInfoMapper =
-                interfaceInfoMapper;
+    public InterfaceRpcServiceImpl(InterfaceInfoMapper interfaceInfoMapper) {
+        this.interfaceInfoMapper = interfaceInfoMapper;
     }
 
     @Override
-    public InterfaceInfoDTO
-    getPublishedInterface(
-            String requestPath,
-            String method
-    ) {
-
-        InterfaceInfo info =
-                interfaceInfoMapper.selectOne(
-                        new LambdaQueryWrapper
-                                <InterfaceInfo>()
-
-                                .eq(
-                                        InterfaceInfo
-                                                ::getRequestPath,
-                                        requestPath
-                                )
-
-                                .eq(
-                                        InterfaceInfo
-                                                ::getMethod,
-                                        method.toUpperCase()
-                                )
-
-                                .eq(
-                                        InterfaceInfo
-                                                ::getStatus,
-                                        1
-                                )
-                );
-
+    public InterfaceInfoDTO getPublishedInterface(String requestPath, String method) {
+        InterfaceInfo info = interfaceInfoMapper.selectOne(
+                new LambdaQueryWrapper<InterfaceInfo>()
+                        .eq(InterfaceInfo::getRequestPath, requestPath)
+                        .eq(InterfaceInfo::getMethod, method.toUpperCase())
+                        .eq(InterfaceInfo::getStatus, 1)
+        );
         if (info == null) {
             return null;
         }
-
-        InterfaceInfoDTO dto =
-                new InterfaceInfoDTO();
-
-        BeanUtils.copyProperties(
-                info,
-                dto
-        );
-
+        InterfaceInfoDTO dto = new InterfaceInfoDTO();
+        BeanUtils.copyProperties(info, dto);
         return dto;
     }
 }
