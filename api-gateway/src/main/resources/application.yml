@@ -45,3 +45,5 @@ api:
     rate-limit:
       window-seconds: 1
       max-requests: 5
+    jwt:
+      secret: ${API_JWT_SECRET:api-platform-default-jwt-secret-2026}

@@ -2,6 +2,7 @@ package com.zby.api.user.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zby.api.common.constant.GatewayConstants;
 import com.zby.api.user.entity.User;
 import com.zby.api.user.mapper.UserMapper;
 import com.zby.api.user.service.UserService;
@@ -24,6 +25,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         User user = new User();
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(password));
+        user.setRole(GatewayConstants.ROLE_USER);
         user.setAccessKey(KeyUtils.generateAccessKey());
         user.setSecretKey(KeyUtils.generateSecretKey());
         user.setStatus(1);

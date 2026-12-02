@@ -11,6 +11,8 @@ public class UserDTO implements Serializable {
 
     private String username;
 
+    private String role;
+
     private String accessKey;
 
     private Integer status;

@@ -35,3 +35,8 @@ mybatis-plus:
       logic-delete-field: isDelete
       logic-delete-value: 1
       logic-not-delete-value: 0
+
+api:
+  jwt:
+    secret: ${API_JWT_SECRET:api-platform-default-jwt-secret-2026}
+    expire-seconds: 86400

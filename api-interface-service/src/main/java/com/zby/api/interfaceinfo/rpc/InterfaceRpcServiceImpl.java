@@ -5,6 +5,7 @@ import com.zby.api.common.dto.InterfaceInfoDTO;
 import com.zby.api.common.service.InterfaceRpcService;
 import com.zby.api.interfaceinfo.entity.InterfaceInfo;
 import com.zby.api.interfaceinfo.mapper.InterfaceInfoMapper;
+import com.zby.api.interfaceinfo.service.UserInterfaceInfoService;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.BeanUtils;
 
@@ -12,9 +13,13 @@ import org.springframework.beans.BeanUtils;
 public class InterfaceRpcServiceImpl implements InterfaceRpcService {
 
     private final InterfaceInfoMapper interfaceInfoMapper;
+    private final UserInterfaceInfoService userInterfaceInfoService;
 
-    public InterfaceRpcServiceImpl(InterfaceInfoMapper interfaceInfoMapper) {
+    public InterfaceRpcServiceImpl(
+            InterfaceInfoMapper interfaceInfoMapper,
+            UserInterfaceInfoService userInterfaceInfoService) {
         this.interfaceInfoMapper = interfaceInfoMapper;
+        this.userInterfaceInfoService = userInterfaceInfoService;
     }
 
     @Override
@@ -31,5 +36,15 @@ public class InterfaceRpcServiceImpl implements InterfaceRpcService {
         InterfaceInfoDTO dto = new InterfaceInfoDTO();
         BeanUtils.copyProperties(info, dto);
         return dto;
+    }
+
+    @Override
+    public boolean hasQuota(Long userId, Long interfaceId) {
+        return userInterfaceInfoService.hasQuota(userId, interfaceId);
+    }
+
+    @Override
+    public boolean deductQuota(Long userId, Long interfaceId) {
+        return userInterfaceInfoService.deductQuota(userId, interfaceId);
     }
 }

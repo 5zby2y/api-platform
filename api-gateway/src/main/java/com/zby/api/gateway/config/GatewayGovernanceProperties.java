@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 /**
- * 网关安全治理配置（防重放时间窗与限流阈值）
+ * 网关安全治理与 JWT 配置
  */
 @Data
 @Component
@@ -15,6 +15,8 @@ public class GatewayGovernanceProperties {
     private Replay replay = new Replay();
 
     private RateLimit rateLimit = new RateLimit();
+
+    private Jwt jwt = new Jwt();
 
     @Data
     public static class Replay {
@@ -28,5 +30,11 @@ public class GatewayGovernanceProperties {
         private long windowSeconds = 1;
         /** 单窗口内允许的最大请求数（单 AK + 单接口维度），默认 5 */
         private long maxRequests = 5;
+    }
+
+    @Data
+    public static class Jwt {
+        /** 管理面 JWT 验签密钥（需与 api-user-service 保持一致） */
+        private String secret = "api-platform-default-jwt-secret-2026";
     }
 }
