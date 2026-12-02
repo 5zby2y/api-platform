@@ -17,14 +17,19 @@ public final class SignUtils {
     }
 
     /**
-     * 构造规范待签名字符串：METHOD\nPATH\nQUERY\nACCESS_KEY
+     * 构造 v0.2 基础 4 要素待签名字符串：METHOD\nPATH\nQUERY\nACCESS_KEY
      */
     public static String buildSignContent(String method, String path, String rawQuery, String accessKey) {
-        String normalizedMethod = method == null ? "" : method.toUpperCase();
-        String normalizedPath = path == null ? "" : path;
-        String normalizedQuery = rawQuery == null ? "" : rawQuery;
-        String normalizedAk = accessKey == null ? "" : accessKey;
-        return normalizedMethod + "\n" + normalizedPath + "\n" + normalizedQuery + "\n" + normalizedAk;
+        return normalizeMethod(method) + "\n" + safe(path) + "\n" + safe(rawQuery) + "\n" + safe(accessKey);
+    }
+
+    /**
+     * 构造 v0.3 防重放 6 要素待签名字符串：METHOD\nPATH\nQUERY\nACCESS_KEY\nTIMESTAMP\nNONCE
+     */
+    public static String buildSignContent(
+            String method, String path, String rawQuery, String accessKey, String timestamp, String nonce) {
+        return normalizeMethod(method) + "\n" + safe(path) + "\n" + safe(rawQuery)
+                + "\n" + safe(accessKey) + "\n" + safe(timestamp) + "\n" + safe(nonce);
     }
 
     /**
@@ -57,6 +62,14 @@ public final class SignUtils {
                 expected.getBytes(StandardCharsets.UTF_8),
                 providedSign.toLowerCase().getBytes(StandardCharsets.UTF_8)
         );
+    }
+
+    private static String normalizeMethod(String method) {
+        return method == null ? "" : method.toUpperCase();
+    }
+
+    private static String safe(String value) {
+        return value == null ? "" : value;
     }
 
     private static String toHex(byte[] bytes) {

@@ -4,8 +4,8 @@ import com.zby.api.common.constant.GatewayConstants;
 import com.zby.api.common.dto.UserAuthDTO;
 import com.zby.api.common.service.UserRpcService;
 import com.zby.api.common.utils.SignUtils;
+import com.zby.api.gateway.config.GatewayGovernanceProperties;
 import com.zby.api.gateway.utils.GatewayResponseUtils;
-import lombok.Setter;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -18,40 +18,63 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import java.time.Instant;
 import java.util.Optional;
 
 /**
- * 开放 API 鉴权过滤器：校验 X-Access-Key 与 HMAC-SHA256 签名（X-Sign）
+ * 开放 API 鉴权过滤器：校验 X-Access-Key、X-Timestamp 时间窗、X-Nonce 与 6 要素 HMAC-SHA256 签名
  */
-@Setter
 @Component
 public class ApiAuthFilter implements GlobalFilter, Ordered {
 
+    private final GatewayGovernanceProperties governanceProperties;
+
     @DubboReference(check = false)
     private UserRpcService userRpcService;
+
+    public ApiAuthFilter(GatewayGovernanceProperties governanceProperties) {
+        this.governanceProperties = governanceProperties;
+    }
+
+    public void setUserRpcService(UserRpcService userRpcService) {
+        this.userRpcService = userRpcService;
+    }
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
         String path = request.getURI().getPath();
-
-        // 仅拦截 /open/** 开放调用面请求，管理面 /api/** 直接放行
         if (!path.startsWith(GatewayConstants.OPEN_API_PREFIX)) {
             return chain.filter(exchange);
         }
 
         String accessKey = request.getHeaders().getFirst(GatewayConstants.HEADER_ACCESS_KEY);
+        String timestampStr = request.getHeaders().getFirst(GatewayConstants.HEADER_TIMESTAMP);
+        String nonce = request.getHeaders().getFirst(GatewayConstants.HEADER_NONCE);
         String providedSign = request.getHeaders().getFirst(GatewayConstants.HEADER_SIGN);
-        if (!StringUtils.hasText(accessKey) || !StringUtils.hasText(providedSign)) {
-            return GatewayResponseUtils.writeError(exchange, HttpStatus.UNAUTHORIZED, "缺少认证请求头 X-Access-Key 或 X-Sign");
+        if (!StringUtils.hasText(accessKey) || !StringUtils.hasText(timestampStr)
+                || !StringUtils.hasText(nonce) || !StringUtils.hasText(providedSign)) {
+            return GatewayResponseUtils.writeError(
+                    exchange, HttpStatus.UNAUTHORIZED, "缺少认证请求头 X-Access-Key / X-Timestamp / X-Nonce / X-Sign");
+        }
+
+        long timestamp;
+        try {
+            timestamp = Long.parseLong(timestampStr);
+        } catch (NumberFormatException e) {
+            return GatewayResponseUtils.writeError(exchange, HttpStatus.UNAUTHORIZED, "X-Timestamp 必须是合法的 Unix 秒级时间戳");
+        }
+
+        long nowSeconds = Instant.now().getEpochSecond();
+        long maxDiff = governanceProperties.getReplay().getWindowSeconds();
+        if (Math.abs(nowSeconds - timestamp) > maxDiff) {
+            return GatewayResponseUtils.writeError(exchange, HttpStatus.UNAUTHORIZED, "请求时间戳已过期或超出允许时间窗");
         }
 
         String method = request.getMethodValue();
         String rawQuery = request.getURI().getRawQuery();
-        String signContent = SignUtils.buildSignContent(method, path, rawQuery, accessKey);
+        String signContent = SignUtils.buildSignContent(method, path, rawQuery, accessKey, timestampStr, nonce);
 
-        // 将阻塞的 Dubbo RPC 调用卸载到 boundedElastic 线程池，避免阻塞 Netty EventLoop
-        // 使用 Optional 包装结果，避免 Mono<Void> 结束时误触发 switchIfEmpty
         return Mono.fromCallable(() -> Optional.ofNullable(userRpcService.getUserAuthByAccessKey(accessKey)))
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMap(userAuthOpt -> {
@@ -65,7 +88,6 @@ public class ApiAuthFilter implements GlobalFilter, Ordered {
                     if (!SignUtils.verify(userAuth.getSecretKey(), signContent, providedSign)) {
                         return GatewayResponseUtils.writeError(exchange, HttpStatus.UNAUTHORIZED, "请求签名校验失败");
                     }
-                    // 将已认证用户信息放入上下文，供下游过滤器（限流/配额/日志）复用
                     exchange.getAttributes().put(GatewayConstants.ATTR_USER_ID, userAuth.getId());
                     exchange.getAttributes().put(GatewayConstants.ATTR_ACCESS_KEY, userAuth.getAccessKey());
                     return chain.filter(exchange);

@@ -6,6 +6,11 @@ spring:
     name: api-gateway
   main:
     web-application-type: reactive
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    database: 0
+    timeout: 2000ms
   cloud:
     gateway:
       routes:
@@ -32,3 +37,11 @@ dubbo:
     check: false
     timeout: 3000
     retries: 0
+
+api:
+  gateway:
+    replay:
+      window-seconds: 300
+    rate-limit:
+      window-seconds: 1
+      max-requests: 5
