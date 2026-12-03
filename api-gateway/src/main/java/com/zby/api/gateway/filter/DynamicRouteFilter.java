@@ -5,7 +5,7 @@ import com.zby.api.common.dto.InterfaceInfoDTO;
 import com.zby.api.common.service.InterfaceRpcService;
 import com.zby.api.gateway.utils.GatewayResponseUtils;
 import lombok.Setter;
-import org.apache.dubbo.config.annotation.DubboReference;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.cloud.gateway.filter.RouteToRequestUrlFilter;
@@ -30,7 +30,7 @@ import java.util.Optional;
 public class DynamicRouteFilter implements GlobalFilter, Ordered {
 
     @Setter
-    @DubboReference(check = false)
+    @Autowired(required = false)
     private InterfaceRpcService interfaceRpcService;
 
     @Override

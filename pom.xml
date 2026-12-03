@@ -20,6 +20,7 @@
 
     <modules>
         <module>api-common</module>
+        <module>api-rpc</module>
         <module>api-client-sdk</module>
         <module>api-user-service</module>
         <module>api-interface-service</module>
@@ -48,6 +49,11 @@
             <dependency>
                 <groupId>com.zby</groupId>
                 <artifactId>api-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.zby</groupId>
+                <artifactId>api-rpc</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

@@ -8,10 +8,13 @@ import com.zby.api.interfaceinfo.entity.InterfaceInfo;
 import com.zby.api.interfaceinfo.mapper.InterfaceInfoMapper;
 import com.zby.api.interfaceinfo.service.ApiInvokeLogService;
 import com.zby.api.interfaceinfo.service.UserInterfaceInfoService;
-import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
 
-@DubboService
+/**
+ * 纯粹的接口 RPC 业务实现（由 InterfaceRpcConfig 按 api.rpc.type 配置决定走 Dubbo 或自研 Netty RPC）
+ */
+@Service("interfaceRpcBizService")
 public class InterfaceRpcServiceImpl implements InterfaceRpcService {
 
     private final InterfaceInfoMapper interfaceInfoMapper;

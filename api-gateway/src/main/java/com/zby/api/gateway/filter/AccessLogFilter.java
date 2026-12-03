@@ -6,7 +6,7 @@ import com.zby.api.common.dto.InvokeLogDTO;
 import com.zby.api.common.service.InterfaceRpcService;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.dubbo.config.annotation.DubboReference;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -30,7 +30,7 @@ import java.util.UUID;
 public class AccessLogFilter implements GlobalFilter, Ordered {
 
     @Setter
-    @DubboReference(check = false)
+    @Autowired(required = false)
     private InterfaceRpcService interfaceRpcService;
 
     @Override

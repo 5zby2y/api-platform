@@ -9,7 +9,7 @@ import com.zby.api.interfaceinfo.model.InterfaceInvokeRequest;
 import com.zby.api.interfaceinfo.service.InterfaceInfoService;
 import com.zby.api.sdk.ApiClient;
 import com.zby.api.sdk.ApiInvokeResult;
-import org.apache.dubbo.config.annotation.DubboReference;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,7 +21,7 @@ public class InterfaceInfoController {
 
     private final InterfaceInfoService interfaceInfoService;
 
-    @DubboReference(check = false)
+    @Autowired(required = false)
     private UserRpcService userRpcService;
 
     @Value("${api.gateway.base-url:http://127.0.0.1:8080}")
@@ -76,9 +76,6 @@ public class InterfaceInfoController {
         return BaseResponse.success(true);
     }
 
-    /**
-     * 安全在线调试：由平台后端查出登录用户的 AK/SK 并使用 api-client-sdk 签名调用网关，前端零接触 SecretKey
-     */
     @PostMapping("/{id}/invoke")
     public BaseResponse<ApiInvokeResult> invoke(@PathVariable Long id, @RequestBody(required = false) InterfaceInvokeRequest request, @RequestHeader(GatewayConstants.HEADER_USER_ID) Long currentUserId) {
         InterfaceInfo info = interfaceInfoService.getById(id);

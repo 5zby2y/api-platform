@@ -29,6 +29,11 @@
             <artifactId>api-common</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.zby</groupId>
+            <artifactId>api-rpc</artifactId>
+        </dependency>
+
         <!-- Dubbo Consumer -->
         <dependency>
             <groupId>org.apache.dubbo</groupId>

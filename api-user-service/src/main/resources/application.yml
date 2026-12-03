@@ -40,3 +40,12 @@ api:
   jwt:
     secret: ${API_JWT_SECRET:api-platform-default-jwt-secret-2026}
     expire-seconds: 86400
+  rpc:
+    # 可选: dubbo | custom（改为 custom 即启用自研 Netty RPC 引擎）
+    type: ${API_RPC_TYPE:dubbo}
+    host: 127.0.0.1
+    port: 29881
+    registry-address: 127.0.0.1:8848
+    serializer: json
+    loadbalance: roundRobin
+    timeout-ms: 3000

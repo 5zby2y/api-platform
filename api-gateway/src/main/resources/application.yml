@@ -47,3 +47,10 @@ api:
       max-requests: 5
     jwt:
       secret: ${API_JWT_SECRET:api-platform-default-jwt-secret-2026}
+  rpc:
+    # 可选: dubbo | custom（改为 custom 即可零侵入切换到自研 Netty RPC）
+    type: ${API_RPC_TYPE:dubbo}
+    registry-address: 127.0.0.1:8848
+    serializer: json
+    loadbalance: roundRobin
+    timeout-ms: 3000

@@ -25,6 +25,11 @@
 
         <dependency>
             <groupId>com.zby</groupId>
+            <artifactId>api-rpc</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.zby</groupId>
             <artifactId>api-client-sdk</artifactId>
         </dependency>
 

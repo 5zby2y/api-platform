@@ -7,7 +7,7 @@ import com.zby.api.common.utils.SignUtils;
 import com.zby.api.gateway.config.GatewayGovernanceProperties;
 import com.zby.api.gateway.utils.GatewayResponseUtils;
 import lombok.Setter;
-import org.apache.dubbo.config.annotation.DubboReference;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -31,7 +31,7 @@ public class ApiAuthFilter implements GlobalFilter, Ordered {
     private final GatewayGovernanceProperties governanceProperties;
 
     @Setter
-    @DubboReference(check = false)
+    @Autowired(required = false)
     private UserRpcService userRpcService;
 
     public ApiAuthFilter(GatewayGovernanceProperties governanceProperties) {

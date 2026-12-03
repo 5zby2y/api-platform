@@ -6,10 +6,13 @@ import com.zby.api.common.dto.UserDTO;
 import com.zby.api.common.service.UserRpcService;
 import com.zby.api.user.entity.User;
 import com.zby.api.user.mapper.UserMapper;
-import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
 
-@DubboService
+/**
+ * 纯粹的用户 RPC 业务实现（不绑定任何 RPC 框架注解，由 UserRpcConfig 按配置选择 Dubbo 或自研 RPC 暴露）
+ */
+@Service("userRpcBizService")
 public class UserRpcServiceImpl implements UserRpcService {
 
     private final UserMapper userMapper;
