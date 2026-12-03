@@ -5,16 +5,17 @@ package com.zby.api.common.constant;
  */
 public final class GatewayConstants {
 
-    /** 开放 API 统一路径前缀（与管理面 /api/** 隔离） */
+    /** 开放 API 与管理面路径前缀 */
     public static final String OPEN_API_PREFIX = "/open/";
     public static final String ADMIN_API_PREFIX = "/api/";
 
-    /** 开放调用面鉴权请求头 */
+    /** 开放调用面鉴权与追踪请求头 */
     public static final String HEADER_ACCESS_KEY = "X-Access-Key";
     public static final String HEADER_TIMESTAMP = "X-Timestamp";
     public static final String HEADER_NONCE = "X-Nonce";
     public static final String HEADER_SIGN = "X-Sign";
     public static final String HEADER_RATE_LIMIT_REMAINING = "X-RateLimit-Remaining";
+    public static final String HEADER_REQUEST_ID = "X-Request-Id";
 
     /** 管理面 JWT 鉴权与网关透传身份头 */
     public static final String HEADER_AUTHORIZATION = "Authorization";
@@ -30,6 +31,8 @@ public final class GatewayConstants {
     public static final String ATTR_USER_ID = "api.gateway.userId";
     public static final String ATTR_ACCESS_KEY = "api.gateway.accessKey";
     public static final String ATTR_INTERFACE_INFO = "api.gateway.interfaceInfo";
+    public static final String ATTR_REQUEST_ID = "api.gateway.requestId";
+    public static final String ATTR_START_TIME = "api.gateway.startTime";
 
     /** Redis Key 前缀 */
     public static final String REDIS_NONCE_PREFIX = "api:nonce:";

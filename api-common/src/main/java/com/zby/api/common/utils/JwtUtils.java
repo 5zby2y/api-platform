@@ -1,40 +1,32 @@
 package com.zby.api.common.utils;
 
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.JWTVerificationException;
+import com.auth0.jwt.interfaces.DecodedJWT;
 import com.zby.api.common.dto.JwtClaims;
 
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-import java.nio.charset.StandardCharsets;
-import java.security.GeneralSecurityException;
-import java.security.MessageDigest;
 import java.time.Instant;
-import java.util.Base64;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.Date;
 
 /**
- * 轻量级纯 JDK HS256 JWT 工具类（无第三方依赖，符合标准 Header.Payload.Signature 格式）
+ * 基于 Auth0 java-jwt 实现的企业级 HS256 JWT 工具类（对外方法签名与 v0.4 完全保持兼容）
  */
 public final class JwtUtils {
-
-    private static final String HMAC_SHA256 = "HmacSHA256";
-    private static final String HEADER_JSON = "{\"alg\":\"HS256\",\"typ\":\"JWT\"}";
-    private static final Pattern SUB_PATTERN = Pattern.compile("\"sub\":(\\d+)");
-    private static final Pattern EXP_PATTERN = Pattern.compile("\"exp\":(\\d+)");
-    private static final Pattern USERNAME_PATTERN = Pattern.compile("\"username\":\"([^\"]*)\"");
-    private static final Pattern ROLE_PATTERN = Pattern.compile("\"role\":\"([^\"]*)\"");
 
     private JwtUtils() {
     }
 
     public static String generateToken(Long userId, String username, String role, String secret, long expireSeconds) {
-        long exp = Instant.now().getEpochSecond() + expireSeconds;
-        String payloadJson = "{\"sub\":" + userId + ",\"username\":\"" + escape(username) + "\",\"role\":\"" + escape(role) + "\",\"exp\":" + exp + "}";
-        String encodedHeader = base64UrlEncode(HEADER_JSON.getBytes(StandardCharsets.UTF_8));
-        String encodedPayload = base64UrlEncode(payloadJson.getBytes(StandardCharsets.UTF_8));
-        String signingInput = encodedHeader + "." + encodedPayload;
-        String signature = base64UrlEncode(hmacSha256(secret, signingInput));
-        return signingInput + "." + signature;
+        Instant now = Instant.now();
+        Instant expiresAt = now.plusSeconds(expireSeconds);
+        return JWT.create()
+                .withSubject(String.valueOf(userId))
+                .withClaim("username", username == null ? "" : username)
+                .withClaim("role", role == null ? "" : role)
+                .withIssuedAt(Date.from(now))
+                .withExpiresAt(Date.from(expiresAt))
+                .sign(Algorithm.HMAC256(secret));
     }
 
     /**
@@ -44,54 +36,15 @@ public final class JwtUtils {
         if (token == null || secret == null) {
             return null;
         }
-        String[] parts = token.split("\\.");
-        if (parts.length != 3) {
-            return null;
-        }
-        String expectedSig = base64UrlEncode(hmacSha256(secret, parts[0] + "." + parts[1]));
-        if (!MessageDigest.isEqual(expectedSig.getBytes(StandardCharsets.UTF_8), parts[2].getBytes(StandardCharsets.UTF_8))) {
-            return null;
-        }
         try {
-            String payloadJson = new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8);
-            Long userId = extractLong(SUB_PATTERN, payloadJson);
-            Long exp = extractLong(EXP_PATTERN, payloadJson);
-            String username = extractString(USERNAME_PATTERN, payloadJson);
-            String role = extractString(ROLE_PATTERN, payloadJson);
-            if (userId == null || exp == null || exp < Instant.now().getEpochSecond()) {
-                return null;
-            }
-            return new JwtClaims(userId, username, role, exp);
-        } catch (IllegalArgumentException e) {
+            DecodedJWT decoded = JWT.require(Algorithm.HMAC256(secret)).build().verify(token);
+            Long userId = Long.parseLong(decoded.getSubject());
+            String username = decoded.getClaim("username").asString();
+            String role = decoded.getClaim("role").asString();
+            long exp = decoded.getExpiresAt().toInstant().getEpochSecond();
+            return new JwtClaims(userId, username == null ? "" : username, role == null ? "" : role, exp);
+        } catch (JWTVerificationException | NumberFormatException | NullPointerException e) {
             return null;
         }
-    }
-
-    private static byte[] hmacSha256(String secret, String content) {
-        try {
-            Mac mac = Mac.getInstance(HMAC_SHA256);
-            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), HMAC_SHA256));
-            return mac.doFinal(content.getBytes(StandardCharsets.UTF_8));
-        } catch (GeneralSecurityException e) {
-            throw new IllegalStateException("JWT HS256 签名失败", e);
-        }
-    }
-
-    private static String base64UrlEncode(byte[] bytes) {
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-    }
-
-    private static String escape(String value) {
-        return value == null ? "" : value.replace("\\", "\\\\").replace("\"", "\\\"");
-    }
-
-    private static Long extractLong(Pattern pattern, String json) {
-        Matcher m = pattern.matcher(json);
-        return m.find() ? Long.parseLong(m.group(1)) : null;
-    }
-
-    private static String extractString(Pattern pattern, String json) {
-        Matcher m = pattern.matcher(json);
-        return m.find() ? m.group(1) : "";
     }
 }

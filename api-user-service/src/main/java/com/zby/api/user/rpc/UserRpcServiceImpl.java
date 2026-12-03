@@ -32,12 +32,13 @@ public class UserRpcServiceImpl implements UserRpcService {
     @Override
     public UserAuthDTO getUserAuthByAccessKey(String accessKey) {
         User user = userMapper.selectOne(new LambdaQueryWrapper<User>().eq(User::getAccessKey, accessKey).eq(User::getStatus, 1));
-        if (user == null) {
-            return null;
-        }
-        UserAuthDTO dto = new UserAuthDTO();
-        BeanUtils.copyProperties(user, dto);
-        return dto;
+        return convertAuth(user);
+    }
+
+    @Override
+    public UserAuthDTO getUserAuthById(Long userId) {
+        User user = userMapper.selectOne(new LambdaQueryWrapper<User>().eq(User::getId, userId).eq(User::getStatus, 1));
+        return convertAuth(user);
     }
 
     @Override
@@ -50,6 +51,15 @@ public class UserRpcServiceImpl implements UserRpcService {
             return null;
         }
         UserDTO dto = new UserDTO();
+        BeanUtils.copyProperties(user, dto);
+        return dto;
+    }
+
+    private UserAuthDTO convertAuth(User user) {
+        if (user == null) {
+            return null;
+        }
+        UserAuthDTO dto = new UserAuthDTO();
         BeanUtils.copyProperties(user, dto);
         return dto;
     }

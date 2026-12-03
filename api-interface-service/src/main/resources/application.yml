@@ -35,3 +35,7 @@ mybatis-plus:
       logic-delete-field: isDelete
       logic-delete-value: 1
       logic-not-delete-value: 0
+
+api:
+  gateway:
+    base-url: http://127.0.0.1:8080

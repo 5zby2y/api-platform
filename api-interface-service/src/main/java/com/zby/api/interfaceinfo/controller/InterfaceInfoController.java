@@ -2,8 +2,15 @@ package com.zby.api.interfaceinfo.controller;
 
 import com.zby.api.common.common.BaseResponse;
 import com.zby.api.common.constant.GatewayConstants;
+import com.zby.api.common.dto.UserAuthDTO;
+import com.zby.api.common.service.UserRpcService;
 import com.zby.api.interfaceinfo.entity.InterfaceInfo;
+import com.zby.api.interfaceinfo.model.InterfaceInvokeRequest;
 import com.zby.api.interfaceinfo.service.InterfaceInfoService;
+import com.zby.api.sdk.ApiClient;
+import com.zby.api.sdk.ApiInvokeResult;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -13,6 +20,12 @@ import java.util.List;
 public class InterfaceInfoController {
 
     private final InterfaceInfoService interfaceInfoService;
+
+    @DubboReference(check = false)
+    private UserRpcService userRpcService;
+
+    @Value("${api.gateway.base-url:http://127.0.0.1:8080}")
+    private String gatewayBaseUrl;
 
     public InterfaceInfoController(InterfaceInfoService interfaceInfoService) {
         this.interfaceInfoService = interfaceInfoService;
@@ -61,6 +74,25 @@ public class InterfaceInfoController {
         checkOwnership(id, currentUserId, currentUserRole);
         interfaceInfoService.offline(id);
         return BaseResponse.success(true);
+    }
+
+    /**
+     * 安全在线调试：由平台后端查出登录用户的 AK/SK 并使用 api-client-sdk 签名调用网关，前端零接触 SecretKey
+     */
+    @PostMapping("/{id}/invoke")
+    public BaseResponse<ApiInvokeResult> invoke(@PathVariable Long id, @RequestBody(required = false) InterfaceInvokeRequest request, @RequestHeader(GatewayConstants.HEADER_USER_ID) Long currentUserId) {
+        InterfaceInfo info = interfaceInfoService.getById(id);
+        if (info == null || !Integer.valueOf(1).equals(info.getStatus())) {
+            throw new RuntimeException("接口不存在或未发布");
+        }
+        UserAuthDTO userAuth = userRpcService.getUserAuthById(currentUserId);
+        if (userAuth == null) {
+            throw new RuntimeException("当前用户无效或已被禁用");
+        }
+        String rawQuery = request == null ? "" : request.getRawQuery();
+        String body = request == null ? null : request.getBody();
+        ApiClient client = new ApiClient(gatewayBaseUrl, userAuth.getAccessKey(), userAuth.getSecretKey());
+        return BaseResponse.success(client.invoke(info.getMethod(), info.getRequestPath(), rawQuery, body));
     }
 
     private void checkOwnership(Long interfaceId, Long currentUserId, String currentUserRole) {
