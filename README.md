@@ -32,7 +32,7 @@ flowchart TB
 - **`v0.2`**：网关核心闭环 — AK/SK HMAC-SHA256 签名校验 + 动态路由转发至 `target_url`
 - **`v0.3`**：安全加固与流量治理 — 6 要素签名 + `Timestamp` 时间窗 + Redis `Nonce` 防重放 + Redis Lua 分布式限流
 - **`v0.4`**（当前版本）：平台业务闭环 — `user_interface_info` 授权配额与原子扣减 + `interface_info` 参数文档扩展与发布判重 + 管理面 JWT 鉴权与归属校验
-- **`v0.5`**：开发者生态与可观测 — `api-client-sdk` Spring Boot Starter + 平台在线调试接口 + `X-Request-Id` 异步调用日志
+- **`v0.5`**：开发者生态与可观测 — `api-client-sdk` Spring Boot Starter + 平台在线调试接口 + `X-Request-Id` 异步调用日志 + `JwtUtils` 升级为 `Auth0 java-jwt`
 - **`v0.6`**：自研轻量级 RPC 框架（Netty + 自定义协议 + Nacos）+ `api.rpc.type=dubbo|custom` 配置化无缝切换
 
 ## v0.4 完整联调步骤

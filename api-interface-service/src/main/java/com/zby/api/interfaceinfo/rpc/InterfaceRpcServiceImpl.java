@@ -15,21 +15,14 @@ public class InterfaceRpcServiceImpl implements InterfaceRpcService {
     private final InterfaceInfoMapper interfaceInfoMapper;
     private final UserInterfaceInfoService userInterfaceInfoService;
 
-    public InterfaceRpcServiceImpl(
-            InterfaceInfoMapper interfaceInfoMapper,
-            UserInterfaceInfoService userInterfaceInfoService) {
+    public InterfaceRpcServiceImpl(InterfaceInfoMapper interfaceInfoMapper, UserInterfaceInfoService userInterfaceInfoService) {
         this.interfaceInfoMapper = interfaceInfoMapper;
         this.userInterfaceInfoService = userInterfaceInfoService;
     }
 
     @Override
     public InterfaceInfoDTO getPublishedInterface(String requestPath, String method) {
-        InterfaceInfo info = interfaceInfoMapper.selectOne(
-                new LambdaQueryWrapper<InterfaceInfo>()
-                        .eq(InterfaceInfo::getRequestPath, requestPath)
-                        .eq(InterfaceInfo::getMethod, method.toUpperCase())
-                        .eq(InterfaceInfo::getStatus, 1)
-        );
+        InterfaceInfo info = interfaceInfoMapper.selectOne(new LambdaQueryWrapper<InterfaceInfo>().eq(InterfaceInfo::getRequestPath, requestPath).eq(InterfaceInfo::getMethod, method.toUpperCase()).eq(InterfaceInfo::getStatus, 1));
         if (info == null) {
             return null;
         }

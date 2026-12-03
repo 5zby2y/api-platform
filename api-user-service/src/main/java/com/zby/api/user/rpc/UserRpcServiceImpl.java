@@ -20,27 +20,18 @@ public class UserRpcServiceImpl implements UserRpcService {
 
     @Override
     public UserDTO getUserById(Long userId) {
-        User user = userMapper.selectById(userId);
-        return convert(user);
+        return convert(userMapper.selectById(userId));
     }
 
     @Override
     public UserDTO getUserByAccessKey(String accessKey) {
-        User user = userMapper.selectOne(
-                new LambdaQueryWrapper<User>()
-                        .eq(User::getAccessKey, accessKey)
-                        .eq(User::getStatus, 1)
-        );
+        User user = userMapper.selectOne(new LambdaQueryWrapper<User>().eq(User::getAccessKey, accessKey).eq(User::getStatus, 1));
         return convert(user);
     }
 
     @Override
     public UserAuthDTO getUserAuthByAccessKey(String accessKey) {
-        User user = userMapper.selectOne(
-                new LambdaQueryWrapper<User>()
-                        .eq(User::getAccessKey, accessKey)
-                        .eq(User::getStatus, 1)
-        );
+        User user = userMapper.selectOne(new LambdaQueryWrapper<User>().eq(User::getAccessKey, accessKey).eq(User::getStatus, 1));
         if (user == null) {
             return null;
         }

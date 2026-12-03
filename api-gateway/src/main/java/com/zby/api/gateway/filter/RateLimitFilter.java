@@ -28,9 +28,7 @@ public class RateLimitFilter implements GlobalFilter, Ordered {
     private final GatewayGovernanceProperties governanceProperties;
     private final DefaultRedisScript<Long> rateLimitScript;
 
-    public RateLimitFilter(
-            ReactiveStringRedisTemplate redisTemplate,
-            GatewayGovernanceProperties governanceProperties) {
+    public RateLimitFilter(ReactiveStringRedisTemplate redisTemplate, GatewayGovernanceProperties governanceProperties) {
         this.redisTemplate = redisTemplate;
         this.governanceProperties = governanceProperties;
         this.rateLimitScript = new DefaultRedisScript<>();
@@ -53,15 +51,13 @@ public class RateLimitFilter implements GlobalFilter, Ordered {
         String windowSeconds = String.valueOf(governanceProperties.getRateLimit().getWindowSeconds());
         String maxRequests = String.valueOf(governanceProperties.getRateLimit().getMaxRequests());
 
-        return redisTemplate.execute(rateLimitScript, Collections.singletonList(redisKey), Arrays.asList(windowSeconds, maxRequests))
-                .next()
-                .flatMap(remaining -> {
-                    if (remaining < 0) {
-                        return GatewayResponseUtils.writeError(exchange, HttpStatus.TOO_MANY_REQUESTS, "请求过于频繁，请稍后再试");
-                    }
-                    exchange.getResponse().getHeaders().set(GatewayConstants.HEADER_RATE_LIMIT_REMAINING, String.valueOf(remaining));
-                    return chain.filter(exchange);
-                });
+        return redisTemplate.execute(rateLimitScript, Collections.singletonList(redisKey), Arrays.asList(windowSeconds, maxRequests)).next().flatMap(remaining -> {
+            if (remaining < 0) {
+                return GatewayResponseUtils.writeError(exchange, HttpStatus.TOO_MANY_REQUESTS, "请求过于频繁，请稍后再试");
+            }
+            exchange.getResponse().getHeaders().set(GatewayConstants.HEADER_RATE_LIMIT_REMAINING, String.valueOf(remaining));
+            return chain.filter(exchange);
+        });
     }
 
     @Override

@@ -24,9 +24,7 @@ public class ReplayProtectFilter implements GlobalFilter, Ordered {
     private final ReactiveStringRedisTemplate redisTemplate;
     private final GatewayGovernanceProperties governanceProperties;
 
-    public ReplayProtectFilter(
-            ReactiveStringRedisTemplate redisTemplate,
-            GatewayGovernanceProperties governanceProperties) {
+    public ReplayProtectFilter(ReactiveStringRedisTemplate redisTemplate, GatewayGovernanceProperties governanceProperties) {
         this.redisTemplate = redisTemplate;
         this.governanceProperties = governanceProperties;
     }
@@ -44,14 +42,12 @@ public class ReplayProtectFilter implements GlobalFilter, Ordered {
         Duration ttl = Duration.ofSeconds(governanceProperties.getReplay().getWindowSeconds());
 
         // 原子 SETNX + 过期时间：首次返回 true 放行，重复返回 false 拦截重放
-        return redisTemplate.opsForValue()
-                .setIfAbsent(redisKey, "1", ttl)
-                .flatMap(success -> {
-                    if (Boolean.TRUE.equals(success)) {
-                        return chain.filter(exchange);
-                    }
-                    return GatewayResponseUtils.writeError(exchange, HttpStatus.FORBIDDEN, "检测到重复请求，已拦截重放攻击");
-                });
+        return redisTemplate.opsForValue().setIfAbsent(redisKey, "1", ttl).flatMap(success -> {
+            if (Boolean.TRUE.equals(success)) {
+                return chain.filter(exchange);
+            }
+            return GatewayResponseUtils.writeError(exchange, HttpStatus.FORBIDDEN, "检测到重复请求，已拦截重放攻击");
+        });
     }
 
     @Override

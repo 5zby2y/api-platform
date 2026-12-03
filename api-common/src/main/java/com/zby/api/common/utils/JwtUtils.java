@@ -29,11 +29,7 @@ public final class JwtUtils {
 
     public static String generateToken(Long userId, String username, String role, String secret, long expireSeconds) {
         long exp = Instant.now().getEpochSecond() + expireSeconds;
-        String payloadJson = "{\"sub\":" + userId
-                + ",\"username\":\"" + escape(username)
-                + "\",\"role\":\"" + escape(role)
-                + "\",\"exp\":" + exp + "}";
-
+        String payloadJson = "{\"sub\":" + userId + ",\"username\":\"" + escape(username) + "\",\"role\":\"" + escape(role) + "\",\"exp\":" + exp + "}";
         String encodedHeader = base64UrlEncode(HEADER_JSON.getBytes(StandardCharsets.UTF_8));
         String encodedPayload = base64UrlEncode(payloadJson.getBytes(StandardCharsets.UTF_8));
         String signingInput = encodedHeader + "." + encodedPayload;
@@ -52,14 +48,10 @@ public final class JwtUtils {
         if (parts.length != 3) {
             return null;
         }
-        String signingInput = parts[0] + "." + parts[1];
-        String expectedSig = base64UrlEncode(hmacSha256(secret, signingInput));
-        if (!MessageDigest.isEqual(
-                expectedSig.getBytes(StandardCharsets.UTF_8),
-                parts[2].getBytes(StandardCharsets.UTF_8))) {
+        String expectedSig = base64UrlEncode(hmacSha256(secret, parts[0] + "." + parts[1]));
+        if (!MessageDigest.isEqual(expectedSig.getBytes(StandardCharsets.UTF_8), parts[2].getBytes(StandardCharsets.UTF_8))) {
             return null;
         }
-
         try {
             String payloadJson = new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8);
             Long userId = extractLong(SUB_PATTERN, payloadJson);

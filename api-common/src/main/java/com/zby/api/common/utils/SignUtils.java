@@ -26,10 +26,8 @@ public final class SignUtils {
     /**
      * 构造 v0.3 防重放 6 要素待签名字符串：METHOD\nPATH\nQUERY\nACCESS_KEY\nTIMESTAMP\nNONCE
      */
-    public static String buildSignContent(
-            String method, String path, String rawQuery, String accessKey, String timestamp, String nonce) {
-        return normalizeMethod(method) + "\n" + safe(path) + "\n" + safe(rawQuery)
-                + "\n" + safe(accessKey) + "\n" + safe(timestamp) + "\n" + safe(nonce);
+    public static String buildSignContent(String method, String path, String rawQuery, String accessKey, String timestamp, String nonce) {
+        return normalizeMethod(method) + "\n" + safe(path) + "\n" + safe(rawQuery) + "\n" + safe(accessKey) + "\n" + safe(timestamp) + "\n" + safe(nonce);
     }
 
     /**
@@ -58,10 +56,7 @@ public final class SignUtils {
             return false;
         }
         String expected = sign(secretKey, content);
-        return MessageDigest.isEqual(
-                expected.getBytes(StandardCharsets.UTF_8),
-                providedSign.toLowerCase().getBytes(StandardCharsets.UTF_8)
-        );
+        return MessageDigest.isEqual(expected.getBytes(StandardCharsets.UTF_8), providedSign.toLowerCase().getBytes(StandardCharsets.UTF_8));
     }
 
     private static String normalizeMethod(String method) {

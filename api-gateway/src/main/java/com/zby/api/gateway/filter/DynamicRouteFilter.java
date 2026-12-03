@@ -24,13 +24,12 @@ import java.net.URI;
 import java.util.Optional;
 
 /**
- * 开放 API 动态路由过滤器：
- * 在 RouteToRequestUrlFilter 之后执行，将 /open/** 请求动态改写为数据库配置的 targetUrl
+ * 开放 API 动态路由过滤器：在 RouteToRequestUrlFilter 之后将 /open/** 动态改写为 targetUrl
  */
-@Setter
 @Component
 public class DynamicRouteFilter implements GlobalFilter, Ordered {
 
+    @Setter
     @DubboReference(check = false)
     private InterfaceRpcService interfaceRpcService;
 
@@ -43,18 +42,16 @@ public class DynamicRouteFilter implements GlobalFilter, Ordered {
         }
 
         String method = request.getMethodValue();
-        return Mono.fromCallable(() -> Optional.ofNullable(interfaceRpcService.getPublishedInterface(path, method)))
-                .subscribeOn(Schedulers.boundedElastic())
-                .flatMap(interfaceInfoOpt -> {
-                    if (!interfaceInfoOpt.isPresent() || !StringUtils.hasText(interfaceInfoOpt.get().getTargetUrl())) {
-                        return GatewayResponseUtils.writeError(exchange, HttpStatus.NOT_FOUND, "接口不存在或未发布");
-                    }
-                    InterfaceInfoDTO interfaceInfo = interfaceInfoOpt.get();
-                    URI targetUri = buildTargetUri(interfaceInfo, request);
-                    exchange.getAttributes().put(ServerWebExchangeUtils.GATEWAY_REQUEST_URL_ATTR, targetUri);
-                    exchange.getAttributes().put(GatewayConstants.ATTR_INTERFACE_INFO, interfaceInfo);
-                    return chain.filter(exchange);
-                });
+        return Mono.fromCallable(() -> Optional.ofNullable(interfaceRpcService.getPublishedInterface(path, method))).subscribeOn(Schedulers.boundedElastic()).flatMap(interfaceInfoOpt -> {
+            if (!interfaceInfoOpt.isPresent() || !StringUtils.hasText(interfaceInfoOpt.get().getTargetUrl())) {
+                return GatewayResponseUtils.writeError(exchange, HttpStatus.NOT_FOUND, "接口不存在或未发布");
+            }
+            InterfaceInfoDTO interfaceInfo = interfaceInfoOpt.get();
+            URI targetUri = buildTargetUri(interfaceInfo, request);
+            exchange.getAttributes().put(ServerWebExchangeUtils.GATEWAY_REQUEST_URL_ATTR, targetUri);
+            exchange.getAttributes().put(GatewayConstants.ATTR_INTERFACE_INFO, interfaceInfo);
+            return chain.filter(exchange);
+        });
     }
 
     private URI buildTargetUri(InterfaceInfoDTO info, ServerHttpRequest request) {
@@ -67,7 +64,6 @@ public class DynamicRouteFilter implements GlobalFilter, Ordered {
 
     @Override
     public int getOrder() {
-        // 紧跟 RouteToRequestUrlFilter(10000) 之后执行，覆盖最终转发目标 URI
         return RouteToRequestUrlFilter.ROUTE_TO_URL_FILTER_ORDER + 1;
     }
 }

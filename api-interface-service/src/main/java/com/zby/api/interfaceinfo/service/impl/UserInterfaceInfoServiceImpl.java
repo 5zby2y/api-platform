@@ -12,9 +12,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class UserInterfaceInfoServiceImpl
-        extends ServiceImpl<UserInterfaceInfoMapper, UserInterfaceInfo>
-        implements UserInterfaceInfoService {
+public class UserInterfaceInfoServiceImpl extends ServiceImpl<UserInterfaceInfoMapper, UserInterfaceInfo> implements UserInterfaceInfoService {
 
     private final InterfaceInfoMapper interfaceInfoMapper;
 
@@ -28,11 +26,7 @@ public class UserInterfaceInfoServiceImpl
         if (info == null) {
             throw new RuntimeException("接口不存在");
         }
-        UserInterfaceInfo record = baseMapper.selectOne(
-                new LambdaQueryWrapper<UserInterfaceInfo>()
-                        .eq(UserInterfaceInfo::getUserId, userId)
-                        .eq(UserInterfaceInfo::getInterfaceId, interfaceId)
-        );
+        UserInterfaceInfo record = baseMapper.selectOne(new LambdaQueryWrapper<UserInterfaceInfo>().eq(UserInterfaceInfo::getUserId, userId).eq(UserInterfaceInfo::getInterfaceId, interfaceId));
         if (record == null) {
             record = new UserInterfaceInfo();
             record.setUserId(userId);
@@ -51,9 +45,7 @@ public class UserInterfaceInfoServiceImpl
 
     @Override
     public List<UserInterfaceInfo> listByUserId(Long userId) {
-        return baseMapper.selectList(
-                new LambdaQueryWrapper<UserInterfaceInfo>().eq(UserInterfaceInfo::getUserId, userId)
-        );
+        return baseMapper.selectList(new LambdaQueryWrapper<UserInterfaceInfo>().eq(UserInterfaceInfo::getUserId, userId));
     }
 
     @Override
@@ -61,13 +53,7 @@ public class UserInterfaceInfoServiceImpl
         if (userId == null || interfaceId == null) {
             return false;
         }
-        Long count = baseMapper.selectCount(
-                new LambdaQueryWrapper<UserInterfaceInfo>()
-                        .eq(UserInterfaceInfo::getUserId, userId)
-                        .eq(UserInterfaceInfo::getInterfaceId, interfaceId)
-                        .eq(UserInterfaceInfo::getStatus, 1)
-                        .gt(UserInterfaceInfo::getLeftNum, 0)
-        );
+        Long count = baseMapper.selectCount(new LambdaQueryWrapper<UserInterfaceInfo>().eq(UserInterfaceInfo::getUserId, userId).eq(UserInterfaceInfo::getInterfaceId, interfaceId).eq(UserInterfaceInfo::getStatus, 1).gt(UserInterfaceInfo::getLeftNum, 0));
         return count != null && count > 0;
     }
 

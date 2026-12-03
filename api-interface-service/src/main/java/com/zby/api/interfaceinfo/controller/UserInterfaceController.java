@@ -23,24 +23,14 @@ public class UserInterfaceController {
         this.userInterfaceInfoService = userInterfaceInfoService;
     }
 
-    /**
-     * 开通接口或为当前用户充值调用次数
-     */
     @PostMapping("/grant")
-    public BaseResponse<UserInterfaceInfo> grant(
-            @Valid @RequestBody QuotaGrantRequest request,
-            @RequestHeader(GatewayConstants.HEADER_USER_ID) Long currentUserId) {
-        UserInterfaceInfo record = userInterfaceInfoService.grantQuota(
-                currentUserId, request.getInterfaceId(), request.getAddNum());
+    public BaseResponse<UserInterfaceInfo> grant(@Valid @RequestBody QuotaGrantRequest request, @RequestHeader(GatewayConstants.HEADER_USER_ID) Long currentUserId) {
+        UserInterfaceInfo record = userInterfaceInfoService.grantQuota(currentUserId, request.getInterfaceId(), request.getAddNum());
         return BaseResponse.success(record);
     }
 
-    /**
-     * 查询当前用户已开通接口及剩余调用次数
-     */
     @GetMapping("/my")
-    public BaseResponse<List<UserInterfaceInfo>> myQuotas(
-            @RequestHeader(GatewayConstants.HEADER_USER_ID) Long currentUserId) {
+    public BaseResponse<List<UserInterfaceInfo>> myQuotas(@RequestHeader(GatewayConstants.HEADER_USER_ID) Long currentUserId) {
         return BaseResponse.success(userInterfaceInfoService.listByUserId(currentUserId));
     }
 }
