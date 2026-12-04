@@ -19,10 +19,10 @@ import reactor.core.scheduler.Schedulers;
 /**
  * 开放 API 配额校验与扣减过滤器：转发前检查配额，上游 2xx 成功返回后原子扣减 1 次
  */
+@Setter
 @Component
 public class QuotaFilter implements GlobalFilter, Ordered {
 
-    @Setter
     @Autowired(required = false)
     private InterfaceRpcService interfaceRpcService;
 

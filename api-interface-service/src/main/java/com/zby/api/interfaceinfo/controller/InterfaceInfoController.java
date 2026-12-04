@@ -77,7 +77,8 @@ public class InterfaceInfoController {
     }
 
     @PostMapping("/{id}/invoke")
-    public BaseResponse<ApiInvokeResult> invoke(@PathVariable Long id, @RequestBody(required = false) InterfaceInvokeRequest request, @RequestHeader(GatewayConstants.HEADER_USER_ID) Long currentUserId) {
+    public BaseResponse<ApiInvokeResult> invoke(@PathVariable Long id, @RequestBody(required = false) InterfaceInvokeRequest request,
+                                                @RequestHeader(GatewayConstants.HEADER_USER_ID) Long currentUserId) {
         InterfaceInfo info = interfaceInfoService.getById(id);
         if (info == null || !Integer.valueOf(1).equals(info.getStatus())) {
             throw new RuntimeException("接口不存在或未发布");

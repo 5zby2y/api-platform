@@ -25,11 +25,11 @@ import java.util.UUID;
  * 全链路追踪与异步调用日志过滤器（最外层洋葱 order = -30）：
  * 为每次请求注入 X-Request-Id，请求结束后异步落库开放 API 调用流水
  */
+@Setter
 @Slf4j
 @Component
 public class AccessLogFilter implements GlobalFilter, Ordered {
 
-    @Setter
     @Autowired(required = false)
     private InterfaceRpcService interfaceRpcService;
 

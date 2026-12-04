@@ -3,6 +3,7 @@ package com.zby.api.sdk;
 import com.sun.net.httpserver.HttpServer;
 import com.zby.api.common.constant.GatewayConstants;
 import com.zby.api.common.utils.SignUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 
 import java.io.OutputStream;
@@ -12,6 +13,7 @@ import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@Slf4j
 class ApiClientTest {
 
     @Test
@@ -45,6 +47,7 @@ class ApiClientTest {
             assertEquals("Hello, sdk", result.getBody());
             assertEquals("req-test-1", result.getRequestId());
             assertEquals("4", result.getRateLimitRemaining());
+            log.info("{} statusCode: {}",result.toString(), result.getStatusCode());
         } finally {
             server.stop(0);
         }
